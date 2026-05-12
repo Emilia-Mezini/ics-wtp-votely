@@ -1,4 +1,4 @@
-#Votely
+## Votely
 
 **Author**: Emilia Mezini
 
