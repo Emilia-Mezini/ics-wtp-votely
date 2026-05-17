@@ -1,0 +1,20 @@
+services:
+  db:
+    container_name: db
+    image: mariadb
+    restart: always
+    environment:
+      MARIADB_ROOT_PASSWORD: asdf1234
+      MARIADB_DATABASE: votely
+      MARIADB_ROOT_HOST: '%'
+    volumes:
+      - ./db-data:/var/lib/mysql
+    ports:
+      - 3306:3306
+  adminer:
+    image: adminer
+    restart: always
+    ports:
+      - 7070:8080
+    depends_on:
+      - db
