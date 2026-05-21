@@ -1,4 +1,4 @@
-package com.example.votelybackend;
+package oth.ics.wtp.votely.backend;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
