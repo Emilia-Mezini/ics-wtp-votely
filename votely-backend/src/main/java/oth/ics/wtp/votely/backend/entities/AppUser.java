@@ -1,9 +1,7 @@
 package oth.ics.wtp.votely.backend.entities;
 
 import jakarta.persistence.*;
-
 import java.util.List;
-
 import static jakarta.persistence.FetchType.EAGER;
 
 
@@ -45,8 +43,8 @@ public class AppUser {
     public List<String> getRoles(){
         return roles;
     }
+
     public void setRoles(List<String> roles){
         this.roles=roles;
     }
-
 }

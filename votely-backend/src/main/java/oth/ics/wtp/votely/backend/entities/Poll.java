@@ -1,4 +1,44 @@
 package oth.ics.wtp.votely.backend.entities;
 
+import jakarta.persistence.*;
+import java.time.Instant;
+import java.util.List;
+import static jakarta.persistence.FetchType.EAGER;
+
+
+@Entity @Table(uniqueConstraints = @UniqueConstraint(columnNames = "title"))
 public class Poll {
+    @Id @GeneratedValue
+    private long id;
+    @Column(unique = true, nullable = false)
+    private String title;
+    private String description;
+    private Instant dueDate;
+    private boolean finished;
+    @ManyToOne @JoinColumn(name = "creator_id")
+    private AppUser creator;
+    @OneToMany(mappedBy = "poll", fetch = EAGER, cascade = CascadeType.ALL)
+    private List<Question> questions;
+
+    public Poll(){}
+
+    public Poll(String title,Instant dueDate,AppUser creator){
+        this.title = title;
+        this.description = description;
+        this.dueDate = dueDate;
+        this.creator = creator;
+        this.finished = false;
+    }
+
+    public long getId(){ return id;}
+    public String getTitle(){ return title;}
+    public void setTitle(String title){ this.title = title;}
+    public String getDescription(){ return description;}
+    public void setDescription(String Description){ this.description = description;}
+    public Instant getDueDate(){ return dueDate;}
+    public void setDueDate(Instant dueDate){ this.dueDate=dueDate;}
+    public AppUser getCreator(){ return creator; }
+    public void setCreator(AppUser creator){ this.creator=creator;}
+    public List<Question> getQuestions(){ return questions;}
+
 }
