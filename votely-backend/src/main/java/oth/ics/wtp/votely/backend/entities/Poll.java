@@ -5,8 +5,6 @@ import java.time.Instant;
 import java.util.List;
 import static jakarta.persistence.FetchType.EAGER;
 
-
-@Entity @Table(uniqueConstraints = @UniqueConstraint(columnNames = "title"))
 public class Poll {
     @Id @GeneratedValue
     private long id;
@@ -19,10 +17,12 @@ public class Poll {
     private AppUser creator;
     @OneToMany(mappedBy = "poll", fetch = EAGER, cascade = CascadeType.ALL)
     private List<Question> questions;
+    @OneToMany(mappedBy = "poll", cascade = CascadeType.ALL)
+    private List<Participation> participations;
 
     public Poll(){}
 
-    public Poll(String title,Instant dueDate,AppUser creator){
+    public Poll(String title,Instant dueDate,AppUser creator,String description){
         this.title = title;
         this.description = description;
         this.dueDate = dueDate;
@@ -34,11 +34,14 @@ public class Poll {
     public String getTitle(){ return title;}
     public void setTitle(String title){ this.title = title;}
     public String getDescription(){ return description;}
-    public void setDescription(String Description){ this.description = description;}
+    public void setDescription(String description){ this.description = description;}
     public Instant getDueDate(){ return dueDate;}
     public void setDueDate(Instant dueDate){ this.dueDate=dueDate;}
     public AppUser getCreator(){ return creator; }
+    public List<Participation> getParticipations(){return participations;}
     public void setCreator(AppUser creator){ this.creator=creator;}
     public List<Question> getQuestions(){ return questions;}
+    public boolean isFinished(){return finished;}
+    public void setFinished(boolean finished){this.finished=finished;}
 
 }

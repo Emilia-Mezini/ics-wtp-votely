@@ -23,16 +23,13 @@ public class Question {
     }
 
     public long getId(){ return id;}
-
     public String getQuestionString(){ return questionString;}
-
     public void setQuestionString(String questionString) {
         this.questionString = questionString;
     }
     public Poll getPoll() { return poll;}
-
+    public void setPoll(Poll poll) { this.poll = poll; }
     public AnswerType getAnswerType(){ return answerType;}
-
     public void setAnswerType(AnswerType answerType){
         this.answerType = answerType;
     }
