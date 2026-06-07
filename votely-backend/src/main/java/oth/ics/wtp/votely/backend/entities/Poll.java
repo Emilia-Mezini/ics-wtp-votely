@@ -5,6 +5,7 @@ import java.time.Instant;
 import java.util.List;
 import static jakarta.persistence.FetchType.EAGER;
 
+@Entity
 public class Poll {
     @Id @GeneratedValue
     private long id;
