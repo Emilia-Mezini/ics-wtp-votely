@@ -24,7 +24,7 @@ public class AppUser {
         return id;
     }
 
-    public String getPassword(){
+    public String getEncodedPassword(){
         return password;
     }
 
