@@ -43,7 +43,7 @@ public class ClientErrors {
     }
 
     public static ResponseStatusException notInvitedToPoll(long pollId, String username){
-        return log(new ResponseStatusException(HttpStatus.BAD_REQUEST, "User "+ username +" not invited to poll with id: "+pollId));
+        return log(new ResponseStatusException(HttpStatus.FORBIDDEN, "User "+ username +" not invited to poll with id: "+pollId));
     }
 
     public static  ResponseStatusException alreadyParticipated(long pollId){

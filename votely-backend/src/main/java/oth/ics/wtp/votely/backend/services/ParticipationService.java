@@ -43,9 +43,9 @@ public class ParticipationService {
     }
 
     public List<PollDto> getPendingPolls(AppUser user) {
-        List<Participation> participations = participationRepository
+        List<Participation> participation = participationRepository
                 .findByParticipationStatusAndUserId(ParticipationStatus.INVITED, user.getId());
-        return participations.stream()
+        return participation.stream()
                 .map(Participation::getPoll)
                 .map(this::toPollDto)
                 .sorted((p1, p2) -> p2.dueDate().compareTo(p1.dueDate()))
@@ -83,9 +83,23 @@ public class ParticipationService {
         if (!poll.isFinished()) {
             throw ClientErrors.pollNotFinished(pollId);
         }
-        List<Participation> participations = participationRepository.findByPollIdAndParticipationStatus(pollId, ParticipationStatus.PARTICIPATED);
-        return participations.stream()
+        List<Participation> participation = participationRepository.findByPollIdAndParticipationStatus(pollId, ParticipationStatus.PARTICIPATED);
+        return participation.stream()
                 .map(this::toParticipantSubmissionDto)
+                .toList();
+    }
+
+    public List<QuestionAggregateDto> getAggregateResults(long pollId, AppUser creator) {
+        Poll poll = checkPollExists(pollId);
+        verifyCreator(poll, creator);
+
+        if (!poll.isFinished()) {
+            throw ClientErrors.pollNotFinished(pollId);
+        }
+        List<Question> questions = questionRepository.findByPollId(pollId);
+
+        return questions.stream()
+                .map(this::calculateAggregate)
                 .toList();
     }
 
@@ -171,5 +185,42 @@ public class ParticipationService {
         }
     }
 
+    private QuestionAggregateDto calculateAggregate(Question question) {
+        List<Answer> answers = answerRepository.findByQuestionId(question.getId());
+        AnswerType type = question.getAnswerType();
 
+        if (type == AnswerType.BOOLEAN) {
+            return calculateBooleanAggregate(question, answers);
+        } else if (type == AnswerType.NUMERIC) {
+            return calculateNumericAggregate(question, answers);
+        } else {
+            return new QuestionAggregateDto(
+                    question.getId(), question.getQuestionString(), type, null, null, null);
+        }
+    }
+
+    private QuestionAggregateDto calculateBooleanAggregate(Question question, List<Answer> answers) {
+        long yesCount = answers.stream()
+                .filter(a -> Boolean.TRUE.equals(a.getBooleanValue()))
+                .count();
+        long noCount = answers.stream()
+                .filter(a -> Boolean.FALSE.equals(a.getBooleanValue()))
+                .count();
+
+        return new QuestionAggregateDto(
+                question.getId(), question.getQuestionString(), question.getAnswerType(),
+                null, yesCount, noCount);
+    }
+
+    private QuestionAggregateDto calculateNumericAggregate(Question question, List<Answer> answers) {
+        double average = answers.stream()
+                .filter(a -> a.getNumericValue() != null)
+                .mapToDouble(Answer::getNumericValue)
+                .average()
+                .orElse(0.0);
+
+        return new QuestionAggregateDto(
+                question.getId(), question.getQuestionString(), question.getAnswerType(),
+                average, null, null);
+    }
 }
