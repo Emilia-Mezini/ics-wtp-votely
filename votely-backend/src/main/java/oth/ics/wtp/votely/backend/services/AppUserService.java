@@ -2,6 +2,7 @@ package oth.ics.wtp.votely.backend.services;
 
 import jakarta.transaction.Transactional;
 import org.jspecify.annotations.NullMarked;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -20,6 +21,7 @@ import oth.ics.wtp.votely.backend.repositories.AppUserRepository;
     private final AppUserRepository appUserRepo;
     private final PasswordEncoder passwordEncoder;
 
+    @Autowired
     public AppUserService(AppUserRepository appUserRepo, PasswordEncoder passwordEncoder) {
         this.appUserRepo = appUserRepo;
         this.passwordEncoder = passwordEncoder;
