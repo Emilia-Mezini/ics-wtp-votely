@@ -9,7 +9,7 @@ import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
-import oth.ics.wtp.votely.backend.ClientErrors;
+import oth.ics.wtp.votely.backend.errors.ClientErrors;
 import oth.ics.wtp.votely.backend.dtos.AppUserDto;
 import oth.ics.wtp.votely.backend.dtos.CreateAppUserDto;
 import oth.ics.wtp.votely.backend.entities.AppUser;
@@ -38,7 +38,7 @@ import oth.ics.wtp.votely.backend.repositories.AppUserRepository;
                 .build();
     }
 
-
+@Transactional
     public AppUserDto create(CreateAppUserDto createAppUser){
         if(appUserRepo.findByUsername(createAppUser.username()).isPresent()){
             throw ClientErrors.userNameTaken(createAppUser.username());

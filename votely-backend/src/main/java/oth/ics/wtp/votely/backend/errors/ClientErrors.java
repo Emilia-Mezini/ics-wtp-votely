@@ -1,4 +1,4 @@
-package oth.ics.wtp.votely.backend;
+package oth.ics.wtp.votely.backend.errors;
 
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.slf4j.Logger;
@@ -26,6 +26,17 @@ public class ClientErrors {
         return log(new ResponseStatusException(HttpStatus.NOT_FOUND, "user with id " + id));
     }
 
+    public static ResponseStatusException pollTitleTaken(String title){
+        return log(new ResponseStatusException(HttpStatus.BAD_REQUEST, "poll title already taken: "+title));
+    }
+
+    public static ResponseStatusException pollNotFound(long id){
+        return log(new ResponseStatusException(HttpStatus.NOT_FOUND, "poll with id "+id));
+    }
+
+    public static ResponseStatusException forbiddenAction(String role) {
+        return log(new ResponseStatusException(HttpStatus.FORBIDDEN, "missing role or unauthorized action: " + role));
+    }
     private static ResponseStatusException log(ResponseStatusException e) {
         logger.error("{}\n{}", ExceptionUtils.getMessage(e), ExceptionUtils.getStackTrace(e));
         return e;

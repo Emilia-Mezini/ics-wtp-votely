@@ -2,6 +2,7 @@ package oth.ics.wtp.votely.backend.entities;
 
 import jakarta.persistence.*;
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.List;
 import static jakarta.persistence.FetchType.EAGER;
 
@@ -42,6 +43,9 @@ public class Poll {
     public List<Participation> getParticipations(){return participations;}
     public void setCreator(AppUser creator){ this.creator=creator;}
     public List<Question> getQuestions(){ return questions;}
+    public void setQuestions(List<Question> questions){
+        this.questions = questions;
+    }
     public boolean isFinished(){return finished;}
     public void setFinished(boolean finished){this.finished=finished;}
 
