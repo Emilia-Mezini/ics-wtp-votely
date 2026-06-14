@@ -37,8 +37,35 @@ public class ClientErrors {
     public static ResponseStatusException forbiddenAction(String role) {
         return log(new ResponseStatusException(HttpStatus.FORBIDDEN, "missing role or unauthorized action: " + role));
     }
+
+    public static ResponseStatusException userAlreadyInvited(String username) {
+        return log(new ResponseStatusException(HttpStatus.BAD_REQUEST, "User already invited: " + username));
+    }
+
+    public static ResponseStatusException notInvitedToPoll(long pollId, String username){
+        return log(new ResponseStatusException(HttpStatus.BAD_REQUEST, "User "+ username +" not invited to poll with id: "+pollId));
+    }
+
+    public static  ResponseStatusException alreadyParticipated(long pollId){
+        return log(new ResponseStatusException(HttpStatus.BAD_REQUEST,"User already participated to poll with id: "+pollId));
+    }
+
+    public static ResponseStatusException pollAlreadyFinished(long pollId){
+        return log(new ResponseStatusException(HttpStatus.BAD_REQUEST,"Poll already finished: "+pollId));
+    }
+
+    public static ResponseStatusException questionNotFound(long questionId){
+        return log(new ResponseStatusException(HttpStatus.NOT_FOUND,"question with id: "+questionId));
+    }
+
+    public static ResponseStatusException pollNotFinished(long pollId){
+        return log(new ResponseStatusException(HttpStatus.BAD_REQUEST,"Poll not finished: "+pollId));
+    }
+
     private static ResponseStatusException log(ResponseStatusException e) {
         logger.error("{}\n{}", ExceptionUtils.getMessage(e), ExceptionUtils.getStackTrace(e));
         return e;
     }
+
+
 }

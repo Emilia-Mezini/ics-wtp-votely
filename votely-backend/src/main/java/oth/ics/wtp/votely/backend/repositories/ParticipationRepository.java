@@ -8,7 +8,7 @@ import java.util.Optional;
 
 public interface ParticipationRepository extends CrudRepository<Participation,Long> {
     List<Participation> findByParticipationStatusAndUserId(ParticipationStatus status, long userId);
-    List<Participation> findByPollIdAndParticipationStatus(ParticipationStatus status, long pollId);
+    List<Participation> findByPollIdAndParticipationStatus(long pollId,ParticipationStatus status);
     Optional<Participation> findByPollIdAndUserId(long pollId,long userId);
     List<Participation> findByPollId(long pollId);
     boolean existsByPollIdAndUserId(long pollId, long userId);
