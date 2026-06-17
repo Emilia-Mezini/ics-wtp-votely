@@ -16,6 +16,9 @@ import oth.ics.wtp.votely.backend.dtos.CreateAppUserDto;
 import oth.ics.wtp.votely.backend.entities.AppUser;
 import oth.ics.wtp.votely.backend.repositories.AppUserRepository;
 
+import java.util.List;
+import java.util.stream.StreamSupport;
+
 
 @Service public class AppUserService implements UserDetailsService {
     private final AppUserRepository appUserRepo;
@@ -75,6 +78,11 @@ import oth.ics.wtp.votely.backend.repositories.AppUserRepository;
                 .orElseThrow(() -> ClientErrors.userNotFound(userName));
         appUserRepo.delete(appUser);
 
+    }
+
+
+    public List<AppUserDto> list() {
+        return StreamSupport.stream(appUserRepo.findAll().spliterator(), false).map(this::toDto).toList();
     }
 
     public AppUser getCurrentUserEntity() {
