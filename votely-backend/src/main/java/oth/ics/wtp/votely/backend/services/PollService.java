@@ -7,9 +7,7 @@ import oth.ics.wtp.votely.backend.entities.AppUser;
 import oth.ics.wtp.votely.backend.entities.Poll;
 import oth.ics.wtp.votely.backend.entities.Question;
 import oth.ics.wtp.votely.backend.errors.ClientErrors;
-import oth.ics.wtp.votely.backend.repositories.AppUserRepository;
 import oth.ics.wtp.votely.backend.repositories.PollRepository;
-import oth.ics.wtp.votely.backend.repositories.QuestionRepository;
 import java.util.List;
 
 @Service
