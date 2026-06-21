@@ -25,7 +25,7 @@ public abstract class VotelyControllerTestBase {
     private AppUserService appUserService;
 
     @BeforeEach
-    public void BeforeEach(){
+    public void beforeEach(){
         appUserService.create(new CreateAppUserDto("user1","ignored", List.of(USER)));
         appUserService.create(new CreateAppUserDto("user2","ignored", List.of(USER)));
     }
