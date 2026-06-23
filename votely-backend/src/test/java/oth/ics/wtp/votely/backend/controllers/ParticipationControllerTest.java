@@ -1,12 +1,16 @@
 package oth.ics.wtp.votely.backend.controllers;
 
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.server.ResponseStatusException;
 import oth.ics.wtp.votely.backend.dtos.*;
 import oth.ics.wtp.votely.backend.entities.AnswerType;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 public class ParticipationControllerTest extends VotelyControllerTestBase {
 
@@ -47,6 +51,29 @@ public class ParticipationControllerTest extends VotelyControllerTestBase {
                 new AnswerInputDto(textQId, "tasty", null, null)
         ));
     }
+
+    @Test
+    public void testInviteUser() {
+        PollDto poll = createPollAsUser1();
+
+        participationController.inviteUser(new InviteUserDto("user2"), poll.id());
+
+        authenticateAsUser2();
+        List<PollDto> pending = participationController.getPendingPolls();
+        assertEquals(1, pending.size());
+        assertEquals("Poll1", pending.get(0).title());
+    }
+
+    @Test
+    public void testInviteSelfNotAllowed() {
+        PollDto poll = createPollAsUser1();
+        assertThrows(ResponseStatusException.class, () ->
+                participationController.inviteUser(new InviteUserDto("user1"), poll.id()));
+    }
+
+
+
+
 
 
 
