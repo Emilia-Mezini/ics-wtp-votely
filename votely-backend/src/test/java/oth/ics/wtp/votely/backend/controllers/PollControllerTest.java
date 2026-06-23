@@ -123,7 +123,36 @@ public class PollControllerTest  extends VotelyControllerTestBase {
         assertThrows(ResponseStatusException.class, () -> pollController.getPoll(id));
     }
 
+    @Test
+    public void testDeletePollByNonCreator() {
+        authenticateAsUser1();
+        long id = pollController.createPoll(samplePoll("Poll1")).id();
 
+        authenticateAsUser2();
+        assertThrows(ResponseStatusException.class, () -> pollController.deletePoll(id));
+    }
 
+    @Test
+    public void testFinishPoll() {
+        authenticateAsUser1();
+        long id = pollController.createPoll(samplePoll("Poll1")).id();
 
+        PollDto finished = pollController.finishPoll(id);
+        assertTrue(finished.finished());
+
+        PollDto fetched = pollController.getPoll(id);
+        assertTrue(fetched.finished());
+    }
+
+    @Test
+    public void testFinishPollByNonCreator() {
+        authenticateAsUser1();
+        long id = pollController.createPoll(samplePoll("Poll1")).id();
+
+        authenticateAsUser2();
+        assertThrows(ResponseStatusException.class, () -> pollController.finishPoll(id));
+    }
 }
+
+
+
