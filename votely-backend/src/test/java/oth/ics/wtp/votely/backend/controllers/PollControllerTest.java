@@ -7,13 +7,14 @@ import org.springframework.web.server.ResponseStatusException;
 import oth.ics.wtp.votely.backend.dtos.CreatePollDto;
 import oth.ics.wtp.votely.backend.dtos.CreateQuestionDto;
 import oth.ics.wtp.votely.backend.dtos.PollDto;
+import oth.ics.wtp.votely.backend.dtos.UpdatePollDto;
 import oth.ics.wtp.votely.backend.entities.AnswerType;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 
-public class PollControllerTest  extends VotelyControllerTestBase{
+public class PollControllerTest  extends VotelyControllerTestBase {
     @Autowired
     private PollController pollController;
 
@@ -81,10 +82,46 @@ public class PollControllerTest  extends VotelyControllerTestBase{
         assertEquals("Poll3", user2Polls.get(0).title());
     }
 
+    @Test
+    public void testGetPollNotFound() {
+        authenticateAsUser1();
+        assertThrows(ResponseStatusException.class, () -> pollController.getPoll(9999L));
+    }
 
+    @Test
+    public void testUpdatePoll() {
+        authenticateAsUser1();
+        long id = pollController.createPoll(samplePoll("Poll1")).id();
 
+        Instant newDueDate = Instant.now().plus(14, ChronoUnit.DAYS);
+        PollDto updated = pollController.updatePoll(id,
+                new UpdatePollDto("Poll1-Updated", "new description", newDueDate));
 
+        assertEquals("Poll1-Updated", updated.title());
+        assertEquals("new description", updated.description());
+    }
 
+    @Test
+    public void testUpdatePollByNonCreator() {
+        authenticateAsUser1();
+        long id = pollController.createPoll(samplePoll("Poll1")).id();
+
+        authenticateAsUser2();
+        assertThrows(ResponseStatusException.class, () ->
+                pollController.updatePoll(id,
+                        new UpdatePollDto("hacked", "hacked", Instant.now().plus(1, ChronoUnit.DAYS))));
+
+    }
+
+    @Test
+    public void testDeletePoll() {
+        authenticateAsUser1();
+        long id = pollController.createPoll(samplePoll("Poll1")).id();
+
+        pollController.deletePoll(id);
+
+        assertThrows(ResponseStatusException.class, () -> pollController.getPoll(id));
+    }
 
 
 
