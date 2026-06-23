@@ -8,7 +8,10 @@ import oth.ics.wtp.votely.backend.entities.Poll;
 import oth.ics.wtp.votely.backend.entities.Question;
 import oth.ics.wtp.votely.backend.errors.ClientErrors;
 import oth.ics.wtp.votely.backend.repositories.PollRepository;
+
+import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
 public class PollService {
@@ -27,7 +30,7 @@ public class PollService {
         Poll savedPoll = pollRepository.save(poll);
         List<Question> questions = createPollDto.questions().stream()
                 .map(q -> toEntity(q, savedPoll))
-                .toList();
+                .collect(Collectors.toCollection(ArrayList::new));
         savedPoll.setQuestions(questions);
         return toDto(pollRepository.save(savedPoll));
     }

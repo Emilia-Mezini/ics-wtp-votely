@@ -2,8 +2,7 @@ package oth.ics.wtp.votely.backend.controllers;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.springframework.beans.factory.annotation.Autowired;
-import oth.ics.wtp.votely.backend.dtos.CreatePollDto;
-import oth.ics.wtp.votely.backend.dtos.CreateQuestionDto;
+import oth.ics.wtp.votely.backend.dtos.*;
 import oth.ics.wtp.votely.backend.entities.AnswerType;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
@@ -31,6 +30,22 @@ public class ParticipationControllerTest extends VotelyControllerTestBase {
                         new CreateQuestionDto("Any comments?", AnswerType.PLAIN_TEXT)
                 )
         );
+    }
+
+    private PollDto createPollAsUser1() {
+        authenticateAsUser1();
+        return pollController.createPoll(samplePoll("Poll1"));
+    }
+
+    private SubmitPollDto sampleSubmission(PollDto poll) {
+        long booleanQId = poll.questions().get(0).id();
+        long numericQId = poll.questions().get(1).id();
+        long textQId = poll.questions().get(2).id();
+        return new SubmitPollDto(List.of(
+                new AnswerInputDto(booleanQId, null, true, null),
+                new AnswerInputDto(numericQId, null, null, 4),
+                new AnswerInputDto(textQId, "tasty", null, null)
+        ));
     }
 
 
