@@ -28,10 +28,6 @@ public class AppUser {
         return password;
     }
 
-    public void setPassword(String password) {
-        this.password = password;
-    }
-
     public String getUsername(){
         return username;
     }
@@ -44,7 +40,4 @@ public class AppUser {
         return roles;
     }
 
-    public void setRoles(List<String> roles){
-        this.roles=roles;
-    }
 }

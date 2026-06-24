@@ -41,7 +41,6 @@ public class Poll {
     public void setDueDate(Instant dueDate){ this.dueDate=dueDate;}
     public AppUser getCreator(){ return creator; }
     public List<Participation> getParticipations(){return participations;}
-    public void setCreator(AppUser creator){ this.creator=creator;}
     public List<Question> getQuestions(){ return questions;}
     public void setQuestions(List<Question> questions){
         this.questions = questions;

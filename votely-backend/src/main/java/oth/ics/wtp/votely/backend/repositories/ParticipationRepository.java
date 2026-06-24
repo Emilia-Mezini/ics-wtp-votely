@@ -10,6 +10,5 @@ public interface ParticipationRepository extends CrudRepository<Participation,Lo
     List<Participation> findByParticipationStatusAndUserId(ParticipationStatus status, long userId);
     List<Participation> findByPollIdAndParticipationStatus(long pollId,ParticipationStatus status);
     Optional<Participation> findByPollIdAndUserId(long pollId,long userId);
-    List<Participation> findByPollId(long pollId);
     boolean existsByPollIdAndUserId(long pollId, long userId);
 }

@@ -27,7 +27,6 @@ public class Question {
     public void setQuestionString(String questionString) {
         this.questionString = questionString;
     }
-    public Poll getPoll() { return poll;}
     public void setPoll(Poll poll) { this.poll = poll; }
     public AnswerType getAnswerType(){ return answerType;}
     public void setAnswerType(AnswerType answerType){

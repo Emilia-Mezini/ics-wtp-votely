@@ -66,12 +66,6 @@ import java.util.stream.StreamSupport;
     }
 
 
-    public AppUser findUserById(long id){
-        return appUserRepo.findById(id)
-                .orElseThrow(() -> ClientErrors.userNotFoundById(id));
-    }
-
-
     @Transactional
     public void deleteUser(String userName){
         AppUser appUser = appUserRepo.findByUsername(userName)

@@ -76,7 +76,7 @@ public class ParticipationService {
         participationRepository.save(participation);
     }
 
-
+    @Transactional
     public List<ParticipantSubmissionDto> getIndividualResults(long pollId, AppUser creator) {
         Poll poll = checkPollExists(pollId);
         verifyCreator(poll, creator);
