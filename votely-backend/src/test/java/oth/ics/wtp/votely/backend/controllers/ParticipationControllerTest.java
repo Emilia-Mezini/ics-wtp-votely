@@ -9,7 +9,6 @@ import oth.ics.wtp.votely.backend.entities.AnswerType;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
-
 import static org.junit.jupiter.api.Assertions.*;
 
 public class ParticipationControllerTest extends VotelyControllerTestBase {
@@ -119,6 +118,61 @@ public class ParticipationControllerTest extends VotelyControllerTestBase {
         assertThrows(ResponseStatusException.class, () ->
                 participationController.submitPoll(poll.id(), sampleSubmission(poll)));
     }
+
+    @Test
+    public void testSubmitAfterFinish() {
+        PollDto poll = createPollAsUser1();
+        participationController.inviteUser(new InviteUserDto("user2"), poll.id());
+        pollController.finishPoll(poll.id());
+
+        authenticateAsUser2();
+        assertThrows(ResponseStatusException.class, () ->
+                participationController.submitPoll(poll.id(), sampleSubmission(poll)));
+    }
+
+    @Test
+    public void testIndividualResults() {
+        PollDto poll = createPollAsUser1();
+        participationController.inviteUser(new InviteUserDto("user2"), poll.id());
+
+        authenticateAsUser2();
+        participationController.submitPoll(poll.id(), sampleSubmission(poll));
+
+        authenticateAsUser1();
+        pollController.finishPoll(poll.id());
+
+        List<ParticipantSubmissionDto> results =
+                participationController.getIndividualResults(poll.id());
+
+        assertEquals(1, results.size());
+        assertEquals("user2", results.get(0).username());
+        assertEquals(3, results.get(0).answers().size());
+        assertTrue(results.get(0).answers().stream()
+                .anyMatch(a -> Boolean.TRUE.equals(a.booleanValue())));
+        assertTrue(results.get(0).answers().stream()
+                .anyMatch(a -> Integer.valueOf(4).equals(a.numericValue())));
+        assertTrue(results.get(0).answers().stream()
+                .anyMatch(a -> "tasty".equals(a.textValue())));
+    }
+
+    @Test
+    public void testIndividualResultsBeforeFinish() {
+        PollDto poll = createPollAsUser1();
+        participationController.inviteUser(new InviteUserDto("user2"), poll.id());
+
+        authenticateAsUser2();
+        participationController.submitPoll(poll.id(), sampleSubmission(poll));
+
+        authenticateAsUser1();
+        assertThrows(ResponseStatusException.class, () ->
+                participationController.getIndividualResults(poll.id()));
+    }
+
+
+
+
+
+
 
 
 
