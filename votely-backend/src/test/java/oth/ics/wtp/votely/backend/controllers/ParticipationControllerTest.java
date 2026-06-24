@@ -9,8 +9,8 @@ import oth.ics.wtp.votely.backend.entities.AnswerType;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+
+import static org.junit.jupiter.api.Assertions.*;
 
 public class ParticipationControllerTest extends VotelyControllerTestBase {
 
@@ -86,6 +86,43 @@ public class ParticipationControllerTest extends VotelyControllerTestBase {
         assertThrows(ResponseStatusException.class, () ->
                 participationController.inviteUser(new InviteUserDto("ghost"), poll.id()));
     }
+
+    @Test
+    public void testSubmitPoll() {
+        PollDto poll = createPollAsUser1();
+        participationController.inviteUser(new InviteUserDto("user2"), poll.id());
+
+        authenticateAsUser2();
+        participationController.submitPoll(poll.id(), sampleSubmission(poll));
+
+        List<PollDto> pending = participationController.getPendingPolls();
+        assertTrue(pending.isEmpty());
+    }
+
+    @Test
+    public void testSubmitWithoutInvitation() {
+        PollDto poll = createPollAsUser1();
+
+        authenticateAsUser2();
+        assertThrows(ResponseStatusException.class, () ->
+                participationController.submitPoll(poll.id(), sampleSubmission(poll)));
+    }
+
+    @Test
+    public void testSubmitTwice() {
+        PollDto poll = createPollAsUser1();
+        participationController.inviteUser(new InviteUserDto("user2"), poll.id());
+
+        authenticateAsUser2();
+        participationController.submitPoll(poll.id(), sampleSubmission(poll));
+
+        assertThrows(ResponseStatusException.class, () ->
+                participationController.submitPoll(poll.id(), sampleSubmission(poll)));
+    }
+
+
+
+
 
 
 
