@@ -16,11 +16,6 @@ public class Question {
     private AnswerType answerType;
 
     public Question(){}
-    public Question(String questionString,Poll poll,AnswerType answerType){
-        this.questionString = questionString;
-        this.answerType = answerType;
-        this.poll = poll;
-    }
 
     public long getId(){ return id;}
     public String getQuestionString(){ return questionString;}

@@ -21,11 +21,6 @@ public class Participation {
     private Instant submittedAt;
 
     public Participation(){}
-    public Participation(AppUser user,Poll poll){
-        this.user = user;
-        this.poll = poll;
-        this.participationStatus = INVITED;
-    }
 
     public long getId(){return id;}
     public AppUser getUser(){return user;}
@@ -33,7 +28,6 @@ public class Participation {
     public Poll getPoll(){return poll;}
     public void setPoll(Poll poll){this.poll=poll;}
     public List<Answer> getAnswers(){return answers;}
-    public void setAnswers(List<Answer> answers) { this.answers = answers; }
     public Instant getSubmittedAt(){return submittedAt;}
     public void setSubmittedAt(Instant submittedAt){this.submittedAt=submittedAt;}
     public ParticipationStatus getParticipationStatus() { return participationStatus; }
