@@ -71,6 +71,23 @@ public class ParticipationControllerTest extends VotelyControllerTestBase {
                 participationController.inviteUser(new InviteUserDto("user1"), poll.id()));
     }
 
+    @Test
+    public void testInviteUserTwice() {
+        PollDto poll = createPollAsUser1();
+        participationController.inviteUser(new InviteUserDto("user2"), poll.id());
+
+        assertThrows(ResponseStatusException.class, () ->
+                participationController.inviteUser(new InviteUserDto("user2"), poll.id()));
+    }
+
+    @Test
+    public void testInviteNonExistentUser() {
+        PollDto poll = createPollAsUser1();
+        assertThrows(ResponseStatusException.class, () ->
+                participationController.inviteUser(new InviteUserDto("ghost"), poll.id()));
+    }
+
+
 
 
 
