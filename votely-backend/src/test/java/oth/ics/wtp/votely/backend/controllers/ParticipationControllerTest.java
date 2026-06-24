@@ -13,8 +13,10 @@ import static org.junit.jupiter.api.Assertions.*;
 
 public class ParticipationControllerTest extends VotelyControllerTestBase {
 
-    @Autowired private PollController pollController;
-    @Autowired private ParticipationController participationController;
+    @Autowired
+    private PollController pollController;
+    @Autowired
+    private ParticipationController participationController;
 
     @BeforeEach
     @Override
@@ -168,25 +170,59 @@ public class ParticipationControllerTest extends VotelyControllerTestBase {
                 participationController.getIndividualResults(poll.id()));
     }
 
+    @Test
+    public void testIndividualResultsByNonCreator() {
+        PollDto poll = createPollAsUser1();
+        pollController.finishPoll(poll.id());
 
+        authenticateAsUser2();
+        assertThrows(ResponseStatusException.class, () ->
+                participationController.getIndividualResults(poll.id()));
+    }
 
+    @Test
+    public void testAggregateResults() {
+        PollDto poll = createPollAsUser1();
+        participationController.inviteUser(new InviteUserDto("user2"), poll.id());
 
+        authenticateAsUser2();
+        participationController.submitPoll(poll.id(), sampleSubmission(poll));
 
+        authenticateAsUser1();
+        pollController.finishPoll(poll.id());
 
+        List<QuestionAggregateDto> aggregates =
+                participationController.getAggregateResults(poll.id());
 
+        assertEquals(3, aggregates.size());
 
+        QuestionAggregateDto boolAgg = aggregates.stream()
+                .filter(a -> a.answerType() == AnswerType.BOOLEAN)
+                .findFirst().orElseThrow();
+        assertEquals(1L, boolAgg.booleanYesCount());
+        assertEquals(0L, boolAgg.booleanNoCount());
 
+        QuestionAggregateDto numAgg = aggregates.stream()
+                .filter(a -> a.answerType() == AnswerType.NUMERIC)
+                .findFirst().orElseThrow();
+        assertEquals(4.0, numAgg.numericAverage());
+    }
 
+    @Test
+    public void testAggregateResultsBeforeFinish() {
+        PollDto poll = createPollAsUser1();
 
+        assertThrows(ResponseStatusException.class, () ->
+                participationController.getAggregateResults(poll.id()));
+    }
 
+    @Test
+    public void testAggregateResultsByNonCreator() {
+        PollDto poll = createPollAsUser1();
+        pollController.finishPoll(poll.id());
 
-
-
-
-
-
-
-
-
-
+        authenticateAsUser2();
+        assertThrows(ResponseStatusException.class, () ->
+                participationController.getAggregateResults(poll.id()));
+    }
 }
