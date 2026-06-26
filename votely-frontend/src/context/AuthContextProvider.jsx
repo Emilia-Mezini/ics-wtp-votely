@@ -1,6 +1,6 @@
 import {createContext, useContext, useState} from "react";
 
-export const loggedOut = {name: null, password: null, roles: [], loggedIn: false};
+export const loggedOut = {username: null, password: null, roles: [], loggedIn: false};
 
 const AuthContext = createContext(undefined);
 
