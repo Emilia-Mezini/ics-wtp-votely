@@ -6,6 +6,7 @@ import 'bootstrap/dist/js/bootstrap.bundle.min.js';
 import AuthContextProvider from './context/AuthContextProvider.jsx';
 import ErrorContextProvider from './context/ErrorContextProvider.jsx';
 import VotelyFrontend from './VotelyFrontend.jsx';
+import './style/style.css';
 
 createRoot(document.body).render(
     <StrictMode>
