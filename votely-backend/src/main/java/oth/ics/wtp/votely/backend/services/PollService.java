@@ -99,6 +99,7 @@ public class PollService {
                 poll.getDescription(),
                 poll.getDueDate(),
                 poll.isFinished(),
+                poll.getCreator().getUsername(),
                 poll.getQuestions().stream()
                         .map(this::toQuestionDto)
                         .toList()
