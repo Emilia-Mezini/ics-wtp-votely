@@ -4,7 +4,7 @@ import {
     updatePoll, deletePoll, finishPoll, invitePoll,
     getIndividualResults, getAggregateResults
 } from "../api/VotelyApi.js";
-import { formatDateTime } from "../util/DateUtil.js";
+import { formatDateTime, isExpired } from "../util/DateUtil.js";
 
 export default function CreatorView({ poll, reload }) {
     const navigate = useNavigate();
@@ -72,7 +72,10 @@ export default function CreatorView({ poll, reload }) {
     }
 
     return <article>
-        <h2>Edit Poll</h2>
+        <h2>
+            Edit Poll
+            {isExpired(poll.dueDate) && <span className="badge bg-warning text-dark ms-2">Expired</span>}
+        </h2>
 
         <div className="mb-3">
             <label htmlFor="title" className="form-label">Title</label>

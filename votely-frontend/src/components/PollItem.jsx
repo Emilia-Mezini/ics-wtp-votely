@@ -1,5 +1,5 @@
 import {NavLink} from "react-router";
-import {formatDate} from "../util/DateUtil.js";
+import {formatDate, isExpired} from "../util/DateUtil.js";
 
 export default function PollItem({poll, showCreatorActions, onDelete}) {
     return <tr>
@@ -13,7 +13,9 @@ export default function PollItem({poll, showCreatorActions, onDelete}) {
         <td>
             {poll.finished
                 ? <span className="badge bg-secondary">Finished</span>
-                : <span className="badge bg-success">Active</span>}
+                : isExpired(poll.dueDate)
+                    ? <span className="badge bg-warning text-dark">Expired</span>
+                    : <span className="badge bg-success">Active</span>}
         </td>
         {showCreatorActions && <td>
             <div className="d-grid">

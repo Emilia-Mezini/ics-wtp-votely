@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { submitPoll } from "../api/VotelyApi.js";
-import { formatDateTime } from "../util/DateUtil.js";
+import { formatDateTime, isExpired } from "../util/DateUtil.js";
 
 export default function ParticipantView({ poll, reload }) {
     const [answers, setAnswers] = useState(() =>
@@ -39,7 +39,10 @@ export default function ParticipantView({ poll, reload }) {
     }
 
     return <article>
-        <h2>{poll.title}</h2>
+        <h2>
+            {poll.title}
+            {isExpired(poll.dueDate) && <span className="badge bg-warning text-dark ms-2">Expired</span>}
+        </h2>
         {poll.description && <p>{poll.description}</p>}
         <p className="text-muted">Created by {poll.creator}, due {formatDateTime(poll.dueDate)}</p>
 
