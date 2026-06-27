@@ -1,0 +1,81 @@
+import { useState } from "react";
+import { submitPoll } from "../api/VotelyApi.js";
+import { formatDateTime } from "../util/DateUtil.js";
+
+export default function ParticipantView({ poll, reload }) {
+    const [answers, setAnswers] = useState(() =>
+        poll.questions.map(q => ({
+            questionId: q.id,
+            textValue: null,
+            booleanValue: null,
+            numericValue: null,
+        }))
+    );
+
+    if (poll.finished) {
+        return <article>
+            <h2>{poll.title}</h2>
+            <p className="text-muted">Created by {poll.creator}, due {formatDateTime(poll.dueDate)}</p>
+            <p>This poll has been finished. No more responses can be submitted.</p>
+        </article>;
+    }
+
+    function updateAnswer(index, field, value) {
+        const next = [...answers];
+        next[index] = { ...next[index], [field]: value };
+        setAnswers(next);
+    }
+
+    async function handleSubmit() {
+        for (let i = 0; i < poll.questions.length; i++) {
+            const q = poll.questions[i];
+            const a = answers[i];
+            if (q.answerType === "PLAIN_TEXT" && !a.textValue) return;
+            if (q.answerType === "BOOLEAN" && a.booleanValue === null) return;
+            if (q.answerType === "NUMERIC" && a.numericValue === null) return;
+        }
+        await submitPoll(poll.id, { answers });
+        await reload();
+    }
+
+    return <article>
+        <h2>{poll.title}</h2>
+        {poll.description && <p>{poll.description}</p>}
+        <p className="text-muted">Created by {poll.creator}, due {formatDateTime(poll.dueDate)}</p>
+
+        {poll.questions.map((q, i) =>
+            <div key={q.id} className="card mb-3">
+                <div className="card-body">
+                    <p className="mb-2"><strong>{q.questionString}</strong></p>
+                    {q.answerType === "PLAIN_TEXT" &&
+                        <input type="text" className="form-control"
+                               value={answers[i].textValue ?? ""}
+                               onChange={e => updateAnswer(i, "textValue", e.target.value)}/>}
+                    {q.answerType === "BOOLEAN" &&
+                        <div>
+                            <div className="form-check form-check-inline">
+                                <input className="form-check-input" type="radio"
+                                       name={"q" + q.id} id={"q" + q.id + "-yes"}
+                                       checked={answers[i].booleanValue === true}
+                                       onChange={() => updateAnswer(i, "booleanValue", true)}/>
+                                <label className="form-check-label" htmlFor={"q" + q.id + "-yes"}>Yes</label>
+                            </div>
+                            <div className="form-check form-check-inline">
+                                <input className="form-check-input" type="radio"
+                                       name={"q" + q.id} id={"q" + q.id + "-no"}
+                                       checked={answers[i].booleanValue === false}
+                                       onChange={() => updateAnswer(i, "booleanValue", false)}/>
+                                <label className="form-check-label" htmlFor={"q" + q.id + "-no"}>No</label>
+                            </div>
+                        </div>}
+                    {q.answerType === "NUMERIC" &&
+                        <input type="number" className="form-control" min="1" max="5"
+                               value={answers[i].numericValue ?? ""}
+                               onChange={e => updateAnswer(i, "numericValue", parseInt(e.target.value))}/>}
+                </div>
+            </div>
+        )}
+
+        <button className="btn btn-primary" onClick={handleSubmit}>Submit answers</button>
+    </article>;
+}
