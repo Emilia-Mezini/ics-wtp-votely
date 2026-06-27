@@ -3,7 +3,7 @@ import {useNavigate} from "react-router";
 import {createPoll} from "../api/VotelyApi.js";
 import QuestionInput from "../components/QuestionInput.jsx";
 
-const emptyQuestion = {questionString: "", answerType: "TEXT"};
+const emptyQuestion = {questionString: "", answerType: "PLAIN_TEXT"};
 
 export default function CreatePollPage() {
     const navigate = useNavigate();
