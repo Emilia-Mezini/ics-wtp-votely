@@ -125,10 +125,11 @@ async function apiFetch(url, options) {
 }
 
 async function extractError(response) {
-    let message = response.status + " " + response.statusText;
+    let message = "Error " + response.status;
     try {
         const serverError = await response.json();
         if (serverError.message) message = serverError.message;
+        else if (serverError.error) message = serverError.error;
     } catch {
         // body wasn't JSON, keep status-based message
     }
