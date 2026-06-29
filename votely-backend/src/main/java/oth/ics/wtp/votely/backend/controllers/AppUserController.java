@@ -8,6 +8,8 @@ import org.springframework.security.config.annotation.method.configuration.Enabl
 import org.springframework.web.bind.annotation.*;
 import oth.ics.wtp.votely.backend.dtos.AppUserDto;
 import oth.ics.wtp.votely.backend.dtos.CreateAppUserDto;
+import oth.ics.wtp.votely.backend.dtos.UserStatisticsDto;
+import oth.ics.wtp.votely.backend.entities.AppUser;
 import oth.ics.wtp.votely.backend.services.AppUserService;
 import java.util.List;
 
@@ -35,6 +37,13 @@ public class AppUserController {
     }
 
     @SecurityRequirement(name = "basicAuth")
+    @GetMapping(value = "users/me/statistics", produces = MediaType.APPLICATION_JSON_VALUE)
+    public UserStatisticsDto getMyStatistics() {
+        AppUser user = userService.getCurrentUserEntity();
+        return userService.getStatistics(user);
+    }
+
+    @SecurityRequirement(name = "basicAuth")
     @GetMapping(value="users/{userName}", produces = MediaType.APPLICATION_JSON_VALUE)
     public AppUserDto getUser(@PathVariable String userName) {
         return userService.get(userName);
@@ -50,6 +59,6 @@ public class AppUserController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @DeleteMapping(value = "users/{username}")
     public void deleteUser(@PathVariable String username) {
-       userService.deleteUser(username);
+        userService.deleteUser(username);
     }
 }
