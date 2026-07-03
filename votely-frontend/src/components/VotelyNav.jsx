@@ -22,6 +22,7 @@ export default function VotelyNav() {
                         <div className="navbar-nav ms-auto text-end">
                             <NavLink className="nav-link" to="/polls">My Polls</NavLink>
                             <NavLink className="nav-link" to="/polls/new">Create Poll</NavLink>
+                            <NavLink className="nav-link" to="/statistics">Statistics</NavLink>
                             <button className="nav-link btn btn-link" onClick={logOut}>
                                 Log out ({auth.username})
                             </button>

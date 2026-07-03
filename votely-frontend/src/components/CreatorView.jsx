@@ -4,13 +4,15 @@ import {
     updatePoll, deletePoll, finishPoll, invitePoll,
     getIndividualResults, getAggregateResults
 } from "../api/VotelyApi.js";
-import { formatDateTime } from "../util/DateUtil.js";
+import { formatDateTime, isExpired } from "../util/DateUtil.js";
+import Pagination, { PAGE_SIZE } from "./Pagination.jsx";
 
 export default function CreatorView({ poll, reload }) {
     const navigate = useNavigate();
     const [title, setTitle] = useState(poll.title);
     const [description, setDescription] = useState(poll.description || "");
     const [dueDate, setDueDate] = useState(toLocalInput(poll.dueDate));
+    const [questionPage, setQuestionPage] = useState(0);
     const inviteRef = useRef(null);
 
     const [individualResults, setIndividualResults] = useState(null);
@@ -71,8 +73,14 @@ export default function CreatorView({ poll, reload }) {
         </article>;
     }
 
+    const questionTotalPages = Math.ceil(poll.questions.length / PAGE_SIZE);
+    const pageQuestions = poll.questions.slice(questionPage * PAGE_SIZE, (questionPage + 1) * PAGE_SIZE);
+
     return <article>
-        <h2>Edit Poll</h2>
+        <h2>
+            Edit Poll
+            {isExpired(poll.dueDate) && <span className="badge bg-warning text-dark ms-2">Expired</span>}
+        </h2>
 
         <div className="mb-3">
             <label htmlFor="title" className="form-label">Title</label>
@@ -99,14 +107,15 @@ export default function CreatorView({ poll, reload }) {
         </div>
 
         <h4>Questions</h4>
-        <ul className="list-group mb-4">
-            {poll.questions.map(q =>
+        <ul className="list-group mb-2">
+            {pageQuestions.map(q =>
                 <li key={q.id} className="list-group-item">
                     <strong>{q.questionString}</strong>
                     <span className="text-muted ms-2">({answerTypeLabel(q.answerType)})</span>
                 </li>
             )}
         </ul>
+        <Pagination page={questionPage} totalPages={questionTotalPages} onPageChange={setQuestionPage}/>
 
         <h4>Invite a user</h4>
         <div className="input-group">

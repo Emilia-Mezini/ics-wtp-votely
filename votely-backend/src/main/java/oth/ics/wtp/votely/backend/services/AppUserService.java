@@ -13,8 +13,13 @@ import org.springframework.stereotype.Service;
 import oth.ics.wtp.votely.backend.errors.ClientErrors;
 import oth.ics.wtp.votely.backend.dtos.AppUserDto;
 import oth.ics.wtp.votely.backend.dtos.CreateAppUserDto;
+import oth.ics.wtp.votely.backend.dtos.UserStatisticsDto;
 import oth.ics.wtp.votely.backend.entities.AppUser;
+import oth.ics.wtp.votely.backend.entities.ParticipationStatus;
 import oth.ics.wtp.votely.backend.repositories.AppUserRepository;
+import oth.ics.wtp.votely.backend.repositories.ParticipationRepository;
+import oth.ics.wtp.votely.backend.repositories.PollRepository;
+import oth.ics.wtp.votely.backend.entities.Poll;
 
 import java.util.List;
 import java.util.stream.StreamSupport;
@@ -22,11 +27,16 @@ import java.util.stream.StreamSupport;
 
 @Service public class AppUserService implements UserDetailsService {
     private final AppUserRepository appUserRepo;
+    private final PollRepository pollRepository;
+    private final ParticipationRepository participationRepository;
     private final PasswordEncoder passwordEncoder;
 
     @Autowired
-    public AppUserService(AppUserRepository appUserRepo, PasswordEncoder passwordEncoder) {
+    public AppUserService(AppUserRepository appUserRepo, PollRepository pollRepository,
+                          ParticipationRepository participationRepository, PasswordEncoder passwordEncoder) {
         this.appUserRepo = appUserRepo;
+        this.pollRepository = pollRepository;
+        this.participationRepository = participationRepository;
         this.passwordEncoder = passwordEncoder;
     }
 
@@ -43,7 +53,7 @@ import java.util.stream.StreamSupport;
                 .build();
     }
 
-@Transactional
+    @Transactional
     public AppUserDto create(CreateAppUserDto createAppUser){
         if(appUserRepo.findByUsername(createAppUser.username()).isPresent()){
             throw ClientErrors.userNameTaken(createAppUser.username());
@@ -63,6 +73,20 @@ import java.util.stream.StreamSupport;
 
     public AppUserDto getCurrentUser() {
         return toDto(getCurrentUserEntity());
+    }
+
+
+    public UserStatisticsDto getStatistics(AppUser user) {
+        List<Poll> myPolls = pollRepository.findByCreatorId(user.getId());
+        long pollsCreated = myPolls.size();
+        long pollsFinished = myPolls.stream().filter(Poll::isFinished).count();
+        long pollsParticipated = participationRepository
+                .findByParticipationStatusAndUserId(ParticipationStatus.PARTICIPATED, user.getId())
+                .size();
+        long pendingInvitations = participationRepository
+                .findByParticipationStatusAndUserId(ParticipationStatus.INVITED, user.getId())
+                .size();
+        return new UserStatisticsDto(pollsCreated, pollsParticipated, pollsFinished, pendingInvitations);
     }
 
 
@@ -98,5 +122,3 @@ import java.util.stream.StreamSupport;
     }
 
 }
-
-

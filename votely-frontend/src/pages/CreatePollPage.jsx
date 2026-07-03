@@ -2,6 +2,7 @@ import {useState} from "react";
 import {useNavigate} from "react-router";
 import {createPoll} from "../api/VotelyApi.js";
 import QuestionInput from "../components/QuestionInput.jsx";
+import Pagination, {PAGE_SIZE} from "../components/Pagination.jsx";
 
 const emptyQuestion = {questionString: "", answerType: "PLAIN_TEXT"};
 
@@ -11,6 +12,7 @@ export default function CreatePollPage() {
     const [description, setDescription] = useState("");
     const [dueDate, setDueDate] = useState("");
     const [questions, setQuestions] = useState([{...emptyQuestion}]);
+    const [questionPage, setQuestionPage] = useState(0);
 
     function updateQuestion(index, updated) {
         const next = [...questions];
@@ -19,11 +21,16 @@ export default function CreatePollPage() {
     }
 
     function removeQuestion(index) {
-        setQuestions(questions.filter((_, i) => i !== index));
+        const next = questions.filter((_, i) => i !== index);
+        setQuestions(next);
+        const lastPage = Math.max(0, Math.ceil(next.length / PAGE_SIZE) - 1);
+        if (questionPage > lastPage) setQuestionPage(lastPage);
     }
 
     function addQuestion() {
-        setQuestions([...questions, {...emptyQuestion}]);
+        const next = [...questions, {...emptyQuestion}];
+        setQuestions(next);
+        setQuestionPage(Math.floor((next.length - 1) / PAGE_SIZE));
     }
 
     async function submit() {
@@ -38,6 +45,10 @@ export default function CreatePollPage() {
         await createPoll(poll);
         navigate("/polls");
     }
+
+    const questionTotalPages = Math.ceil(questions.length / PAGE_SIZE);
+    const pageStart = questionPage * PAGE_SIZE;
+    const pageQuestions = questions.slice(pageStart, pageStart + PAGE_SIZE);
 
     return <article>
         <h2 className="mb-3">Create Poll</h2>
@@ -61,10 +72,12 @@ export default function CreatePollPage() {
         </div>
 
         <h4 className="mt-4 mb-2">Questions</h4>
-        {questions.map((q, i) =>
-            <QuestionInput key={i} question={q} index={i}
-                           onChange={updateQuestion} onRemove={removeQuestion}/>
-        )}
+        {pageQuestions.map((q, i) => {
+            const absoluteIndex = pageStart + i;
+            return <QuestionInput key={absoluteIndex} question={q} index={absoluteIndex}
+                                  onChange={updateQuestion} onRemove={removeQuestion}/>;
+        })}
+        <Pagination page={questionPage} totalPages={questionTotalPages} onPageChange={setQuestionPage}/>
 
         <div className="d-grid d-md-flex gap-2 mt-3">
             <button type="button" className="btn btn-outline-primary" onClick={addQuestion}>

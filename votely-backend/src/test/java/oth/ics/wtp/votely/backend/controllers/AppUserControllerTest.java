@@ -3,8 +3,10 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.server.ResponseStatusException;
-import oth.ics.wtp.votely.backend.dtos.AppUserDto;
-import oth.ics.wtp.votely.backend.dtos.CreateAppUserDto;
+import oth.ics.wtp.votely.backend.dtos.*;
+import oth.ics.wtp.votely.backend.entities.AnswerType;
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -12,6 +14,10 @@ import static org.junit.jupiter.api.Assertions.*;
 public class AppUserControllerTest extends VotelyControllerTestBase {
     @Autowired
     private AppUserController userController;
+    @Autowired
+    private PollController pollController;
+    @Autowired
+    private ParticipationController participationController;
 
     @BeforeEach
     @Override
@@ -59,23 +65,51 @@ public class AppUserControllerTest extends VotelyControllerTestBase {
         assertFalse(usersAfter.stream().anyMatch(u -> u.username().equals("user13")));
     }
 
+    @Test
+    public void testStatisticsEmpty() {
+        authenticateAsUser1();
+        UserStatisticsDto stats = userController.getMyStatistics();
+        assertEquals(0, stats.pollsCreated());
+        assertEquals(0, stats.pollsParticipated());
+        assertEquals(0, stats.pollsFinished());
+        assertEquals(0, stats.pendingInvitations());
+    }
 
+    @Test
+    public void testStatisticsWithActivity() {
+        authenticateAsUser1();
+        CreatePollDto poll1 = new CreatePollDto("Poll1", "desc",
+                Instant.now().plus(7, ChronoUnit.DAYS),
+                List.of(new CreateQuestionDto("Q1?", AnswerType.BOOLEAN)));
+        CreatePollDto poll2 = new CreatePollDto("Poll2", "desc",
+                Instant.now().plus(7, ChronoUnit.DAYS),
+                List.of(new CreateQuestionDto("Q1?", AnswerType.BOOLEAN)));
+        PollDto created1 = pollController.createPoll(poll1);
+        pollController.createPoll(poll2);
+        pollController.finishPoll(created1.id());
+
+        authenticateAsUser2();
+        CreatePollDto user2Poll = new CreatePollDto("Poll3", "desc",
+                Instant.now().plus(7, ChronoUnit.DAYS),
+                List.of(new CreateQuestionDto("Like it?", AnswerType.BOOLEAN)));
+        PollDto poll3 = pollController.createPoll(user2Poll);
+        participationController.inviteUser(new InviteUserDto("user1"), poll3.id());
+
+        CreatePollDto user2Poll2 = new CreatePollDto("Poll4", "desc",
+                Instant.now().plus(7, ChronoUnit.DAYS),
+                List.of(new CreateQuestionDto("Other?", AnswerType.BOOLEAN)));
+        PollDto poll4 = pollController.createPoll(user2Poll2);
+        participationController.inviteUser(new InviteUserDto("user1"), poll4.id());
+
+        authenticateAsUser1();
+        long booleanQId = poll3.questions().get(0).id();
+        participationController.submitPoll(poll3.id(),
+                new SubmitPollDto(List.of(new AnswerInputDto(booleanQId, null, true, null))));
+
+        UserStatisticsDto stats = userController.getMyStatistics();
+        assertEquals(2, stats.pollsCreated());
+        assertEquals(1, stats.pollsParticipated());
+        assertEquals(1, stats.pollsFinished());
+        assertEquals(1, stats.pendingInvitations());
+    }
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-

@@ -54,6 +54,10 @@ export async function deletePoll(id) {
     return apiFetch(ROOT + "/polls/" + id,
         { method: "DELETE", headers: authorized() });
 }
+export async function getMyStatistics() {
+    return apiFetch(ROOT + "/users/me/statistics",
+        { headers: authorized() });
+}
 
 export async function finishPoll(id) {
     return apiFetch(ROOT + "/polls/" + id + "/finish",
