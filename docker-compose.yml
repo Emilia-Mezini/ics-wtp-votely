@@ -1,0 +1,25 @@
+services:
+  db:
+    image: mariadb:lts
+    container_name: db
+    environment:
+      MARIADB_ROOT_PASSWORD: asdf1234
+      MARIADB_DATABASE: votely
+    volumes:
+      - ./votely-backend/db/db-data:/var/lib/mysql
+
+  votely-backend:
+    build: ./votely-backend
+    container_name: votely-backend
+    ports:
+      - "8080:8080"
+    depends_on:
+      - db
+
+  votely-frontend:
+    build: ./votely-frontend
+    container_name: votely-frontend
+    ports:
+      - "80:80"
+    depends_on:
+      - votely-backend
