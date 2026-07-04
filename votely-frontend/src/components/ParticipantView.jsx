@@ -1,9 +1,11 @@
 import { useState } from "react";
+import { useNavigate } from "react-router";
 import { submitPoll } from "../api/VotelyApi.js";
 import { formatDateTime, isExpired } from "../util/DateUtil.js";
 import Pagination, { PAGE_SIZE } from "./Pagination.jsx";
 
-export default function ParticipantView({ poll, reload }) {
+export default function ParticipantView({ poll }) {
+    const navigate = useNavigate();
     const [answers, setAnswers] = useState(() =>
         poll.questions.map(q => ({
             questionId: q.id,
@@ -37,7 +39,7 @@ export default function ParticipantView({ poll, reload }) {
             if (q.answerType === "NUMERIC" && a.numericValue === null) return;
         }
         await submitPoll(poll.id, { answers });
-        await reload();
+        navigate("/polls");
     }
 
     const questionTotalPages = Math.ceil(poll.questions.length / PAGE_SIZE);
