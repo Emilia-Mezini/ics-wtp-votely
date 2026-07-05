@@ -4,7 +4,7 @@ import ErrorToastContainer from "./components/ErrorToastContainer.jsx";
 
 export default function VotelyFrontend() {
     return (
-        <div className="bg-primary bg-opacity-10 min-vh-100">
+        <div className="bg-white min-vh-100">
             <div className="bg-primary">
                 <header className="container">
                     <VotelyNav/>
@@ -16,7 +16,7 @@ export default function VotelyFrontend() {
                     <ErrorToastContainer/>
                 </main>
             </div>
-            <div className="border-top">
+            <div className="bg-white border-top">
                 <footer className="container pt-2">
                     <p className="text-muted small">
                         Summer 2026, Web Technology Project (ICS), OTH Regensburg

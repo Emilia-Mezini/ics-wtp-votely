@@ -11,7 +11,9 @@ export default function VotelyNav() {
 
     return (
         <nav className="navbar navbar-dark navbar-expand-sm pt-2 pb-2">
-            <span className="navbar-brand"><strong>Votely</strong></span>
+            <NavLink to="/polls" className="navbar-brand d-inline-flex align-items-center">
+                <img src="/logo.png" alt="Votely" height="36"/>
+            </NavLink>
             {auth.loggedIn && (
                 <>
                     <button className="navbar-toggler"
