@@ -1,50 +1,22 @@
-votely-backend/HELP.md
+### Maven ###
 target/
-.mvn/wrapper/maven-wrapper.jar
 !**/src/main/**/target/
 !**/src/test/**/target/
 
-### STS ###
-.apt_generated
-.classpath
-.factorypath
-.project
-.settings
-.springBeans
-.sts4-cache
-
 ### IntelliJ IDEA ###
-.idea
+.idea/
 *.iws
 *.iml
 *.ipr
 
-### NetBeans ###
-/nbproject/private/
-/nbbuild/
-/dist/
-/nbdist/
-/.nb-gradle/
-build/
-!**/src/main/**/build/
-!**/src/test/**/build/
-
 ### VS Code ###
 .vscode/
 
-### Database Data ###
-/votely-backend/db/db-data/
-
-### Frontend Dependencies ###
+### Node ###
 node_modules/
 
-### Maven wrapper ###
-mvnw
-mvnw.cmd
-.mvn/
+### Database data ###
+/votely-backend/db/db-data/
 
-### Git attributes ###
-.gitattributes
-
-votely-frontend/public
-
+### Misc ###
+votely-backend/HELP.md
