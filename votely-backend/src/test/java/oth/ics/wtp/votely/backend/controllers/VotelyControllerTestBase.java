@@ -1,5 +1,6 @@
 package oth.ics.wtp.votely.backend.controllers;
 
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -30,6 +31,10 @@ public abstract class VotelyControllerTestBase {
         appUserService.create(new CreateAppUserDto("user2","ignored", List.of(USER)));
     }
 
+    @AfterEach
+    void clearSecurityContext() {
+        SecurityContextHolder.clearContext();
+    }
 
     protected void authenticateAs(String username, String... roles) {
         UserDetails user = User.builder().username(username).password("ignored").roles(roles).build();
