@@ -1,5 +1,6 @@
 services:
   db:
+    container_name: db
     image: mariadb
     restart: always
     environment:
@@ -20,6 +21,7 @@ services:
       db:
         condition: service_healthy
   votely-backend:
+    container_name: votely-backend
     image: votely-backend
     restart: always
     build:
@@ -32,6 +34,7 @@ services:
       db:
         condition: service_healthy
   votely-frontend:
+    container_name: votely-frontend
     image: votely-frontend
     restart: always
     build:
