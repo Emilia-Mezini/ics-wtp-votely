@@ -1,6 +1,8 @@
 package oth.ics.wtp.votely.backend.entities;
 
 import jakarta.persistence.*;
+import org.hibernate.annotations.OnDelete;
+import org.hibernate.annotations.OnDeleteAction;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
@@ -16,6 +18,7 @@ public class Poll {
     private Instant dueDate;
     private boolean finished;
     @ManyToOne @JoinColumn(name = "creator_id")
+    @OnDelete(action = OnDeleteAction.CASCADE)
     private AppUser creator;
     @OneToMany(mappedBy = "poll", fetch = EAGER, cascade = CascadeType.ALL)
     private List<Question> questions;

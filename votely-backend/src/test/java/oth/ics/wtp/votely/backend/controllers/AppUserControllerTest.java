@@ -66,6 +66,20 @@ public class AppUserControllerTest extends VotelyControllerTestBase {
     }
 
     @Test
+    public void testDeleteCascadesCreatedPolls() {
+        authenticateAsUser1();
+        long pollId = pollController.createPoll(new CreatePollDto(
+                "CascadeTest", "desc",
+                Instant.now().plus(7, ChronoUnit.DAYS),
+                List.of(new CreateQuestionDto("Q1?", AnswerType.BOOLEAN))
+        )).id();
+
+        userController.deleteUser("user1");
+
+        assertThrows(ResponseStatusException.class, () -> pollController.getPoll(pollId));
+    }
+
+    @Test
     public void testStatisticsEmpty() {
         authenticateAsUser1();
         UserStatisticsDto stats = userController.getMyStatistics();
