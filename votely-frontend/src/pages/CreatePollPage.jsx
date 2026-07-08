@@ -13,6 +13,7 @@ export default function CreatePollPage() {
     const [dueDate, setDueDate] = useState("");
     const [questions, setQuestions] = useState([{...emptyQuestion}]);
     const [questionPage, setQuestionPage] = useState(0);
+    const [error, setError] = useState(null);
 
     function updateQuestion(index, updated) {
         const next = [...questions];
@@ -34,8 +35,23 @@ export default function CreatePollPage() {
     }
 
     async function submit() {
-        if (!title || !dueDate || questions.length === 0) return;
-        if (questions.some(q => !q.questionString)) return;
+        setError(null);
+        if (!title.trim()) {
+            setError("Title is required");
+            return;
+        }
+        if (!dueDate) {
+            setError("Due date is required");
+            return;
+        }
+        if (questions.length === 0) {
+            setError("At least one question is required");
+            return;
+        }
+        if (questions.some(q => !q.questionString.trim())) {
+            setError("All questions must have a question string");
+            return;
+        }
         const poll = {
             title,
             description,
@@ -52,6 +68,7 @@ export default function CreatePollPage() {
 
     return <article>
         <h2 className="mb-3">Create Poll</h2>
+        {error && <div className="alert alert-danger">{error}</div>}
 
         <div className="mb-3">
             <label htmlFor="title" className="form-label">Title</label>

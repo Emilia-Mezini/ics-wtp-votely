@@ -15,6 +15,7 @@ export default function ParticipantView({ poll }) {
         }))
     );
     const [questionPage, setQuestionPage] = useState(0);
+    const [error, setError] = useState(null);
 
     if (poll.finished) {
         return <article>
@@ -31,12 +32,22 @@ export default function ParticipantView({ poll }) {
     }
 
     async function handleSubmit() {
+        setError(null);
         for (let i = 0; i < poll.questions.length; i++) {
             const q = poll.questions[i];
             const a = answers[i];
-            if (q.answerType === "PLAIN_TEXT" && !a.textValue) return;
-            if (q.answerType === "BOOLEAN" && a.booleanValue === null) return;
-            if (q.answerType === "NUMERIC" && a.numericValue === null) return;
+            if (q.answerType === "PLAIN_TEXT" && !a.textValue?.trim()) {
+                setError("All questions must be answered");
+                return;
+            }
+            if (q.answerType === "BOOLEAN" && a.booleanValue === null) {
+                setError("All questions must be answered");
+                return;
+            }
+            if (q.answerType === "NUMERIC" && a.numericValue === null) {
+                setError("All questions must be answered");
+                return;
+            }
         }
         await submitPoll(poll.id, { answers });
         navigate("/polls");
@@ -53,6 +64,7 @@ export default function ParticipantView({ poll }) {
         </h2>
         {poll.description && <p>{poll.description}</p>}
         <p className="text-muted">Created by {poll.creator}, due {formatDateTime(poll.dueDate)}</p>
+        {error && <div className="alert alert-danger">{error}</div>}
 
         {pageQuestions.map((q, i) => {
             const absoluteIndex = pageStart + i;

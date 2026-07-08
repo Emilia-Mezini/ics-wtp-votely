@@ -13,6 +13,7 @@ export default function CreatorView({ poll, reload }) {
     const [description, setDescription] = useState(poll.description || "");
     const [dueDate, setDueDate] = useState(toLocalInput(poll.dueDate));
     const [questionPage, setQuestionPage] = useState(0);
+    const [error, setError] = useState(null);
     const inviteRef = useRef(null);
 
     const [individualResults, setIndividualResults] = useState(null);
@@ -26,7 +27,15 @@ export default function CreatorView({ poll, reload }) {
     }, [poll.id, poll.finished]);
 
     async function handleSave() {
-        if (!title || !dueDate) return;
+        setError(null);
+        if (!title.trim()) {
+            setError("Title is required");
+            return;
+        }
+        if (!dueDate) {
+            setError("Due date is required");
+            return;
+        }
         await updatePoll(poll.id, {
             title,
             description,
@@ -55,14 +64,20 @@ export default function CreatorView({ poll, reload }) {
     }
 
     if (poll.finished) {
+        const aggregateTotalPages = Math.ceil((aggregateResults?.length ?? 0) / PAGE_SIZE);
+        const pageAggregateResults = aggregateResults
+            ? aggregateResults.slice(questionPage * PAGE_SIZE, (questionPage + 1) * PAGE_SIZE)
+            : null;
+
         return <article>
             <h2>{poll.title}</h2>
             <p className="text-muted">Finished poll, created by {poll.creator}</p>
 
             <h4 className="mt-4">Aggregate Results</h4>
-            {aggregateResults === null
+            {pageAggregateResults === null
                 ? <p className="text-muted">Loading...</p>
-                : aggregateResults.map(q => <AggregateRow key={q.questionId} q={q}/>)}
+                : pageAggregateResults.map(q => <AggregateRow key={q.questionId} q={q}/>)}
+            <Pagination page={questionPage} totalPages={aggregateTotalPages} onPageChange={setQuestionPage}/>
 
             <h4 className="mt-4">Individual Answers</h4>
             {individualResults === null
@@ -81,6 +96,7 @@ export default function CreatorView({ poll, reload }) {
             Edit Poll
             {isExpired(poll.dueDate) && <span className="badge bg-warning text-dark ms-2">Expired</span>}
         </h2>
+        {error && <div className="alert alert-danger">{error}</div>}
 
         <div className="mb-3">
             <label htmlFor="title" className="form-label">Title</label>
